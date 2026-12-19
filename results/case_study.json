@@ -1,0 +1,151 @@
+{
+  "source": "synthetic log (seed=42, lines=5000)",
+  "text_length": 380210,
+  "line_count": 5000,
+  "python": "3.9.6",
+  "platform": "macOS-14.4.1-arm64-arm-64bit",
+  "patterns": [
+    {
+      "pattern": "Failed password",
+      "count": 441,
+      "comparisons": {
+        "naive": 390671,
+        "rabin_karp": 6615
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "Failed password for root",
+      "count": 175,
+      "comparisons": {
+        "naive": 393833,
+        "rabin_karp": 4200
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "203.0.113.45",
+      "count": 168,
+      "comparisons": {
+        "naive": 414587,
+        "rabin_karp": 2016
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "10.0.0.5",
+      "count": 1841,
+      "comparisons": {
+        "naive": 423757,
+        "rabin_karp": 14728
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "ERROR",
+      "count": 258,
+      "comparisons": {
+        "naive": 383291,
+        "rabin_karp": 1290
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "ERROR DiskMonitor",
+      "count": 148,
+      "comparisons": {
+        "naive": 385385,
+        "rabin_karp": 2516
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    },
+    {
+      "pattern": "kernel panic",
+      "count": 0,
+      "comparisons": {
+        "naive": 380347,
+        "rabin_karp": 0
+      },
+      "spurious_hits": 0,
+      "checks": {
+        "naive": "pass",
+        "kmp": "not implemented",
+        "rabin_karp": "pass",
+        "grep": "pass",
+        "planted": "pass"
+      }
+    }
+  ],
+  "excerpt_checks": {
+    "Failed password": {
+      "naive": "pass",
+      "kmp": "not implemented",
+      "rabin_karp": "pass",
+      "grep": "pass",
+      "planted": "pass"
+    },
+    "10.0.0.5": {
+      "naive": "pass",
+      "kmp": "not implemented",
+      "rabin_karp": "pass",
+      "grep": "pass",
+      "planted": "pass"
+    },
+    "ERROR": {
+      "naive": "pass",
+      "kmp": "not implemented",
+      "rabin_karp": "pass",
+      "grep": "pass",
+      "planted": "pass"
+    },
+    "kernel panic": {
+      "naive": "pass",
+      "kmp": "not implemented",
+      "rabin_karp": "pass",
+      "grep": "pass",
+      "planted": "pass"
+    }
+  }
+}
