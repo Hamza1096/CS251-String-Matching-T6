@@ -36,6 +36,25 @@ ALGORITHMS: dict[str, Callable[[str, str], SearchResult]] = {
 }
 
 
+def read_text_exact(path: Path) -> str:
+    """
+    Read a UTF-8 file without newline translation.
+
+    Universal-newline mode would turn CRLF into LF, shifting every reported offset
+    away from the file's real contents (and from `grep -b`).
+    """
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def strip_final_newline(pattern: str) -> str:
+    """Drop the single line terminator that editors append to a pattern file."""
+    for terminator in ("\r\n", "\n"):
+        if pattern.endswith(terminator):
+            return pattern[: -len(terminator)]
+    return pattern
+
+
 def load_input(input_path: Path, pattern_arg: str | None, pattern_file: Path | None) -> tuple[str, str]:
     """Load text T and pattern P from CLI arguments (excluded from algorithm timing)."""
     if pattern_arg is not None and pattern_file is not None:
@@ -47,11 +66,11 @@ def load_input(input_path: Path, pattern_arg: str | None, pattern_file: Path | N
             raise ValueError("JSON input file must contain 'text' and 'pattern' keys.")
         return str(payload["text"]), str(payload["pattern"])
 
-    text = input_path.read_text(encoding="utf-8")
+    text = read_text_exact(input_path)
     if pattern_arg is not None:
         pattern = pattern_arg
     elif pattern_file is not None:
-        pattern = pattern_file.read_text(encoding="utf-8")
+        pattern = strip_final_newline(read_text_exact(pattern_file))
     else:
         raise ValueError("Provide --pattern or --pattern-file for non-JSON input files.")
 

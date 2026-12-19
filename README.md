@@ -24,8 +24,23 @@ The proposal specifies exact, case-sensitive matching of one pattern against a t
 
 ## Running the project
 
-The runnable command and required Python version should be added by the group after the command-line interface and dependency choices have been implemented and verified. Run from the project root and use the same input for each algorithm comparison. Record the environment and experimental settings in the final report.
+Requires Python 3.9 or newer. Only the graphs need a third-party package. Run everything from the project root.
+
+```sh
+python3 run_algorithm.py --algorithm rabin_karp --input data/server_log.txt --pattern "Failed password"
+python3 -m unittest discover            # tests
+
+python3 -m src.case_study               # regenerates data/server_log.txt, writes results/case_study*
+python3 -m src.case_study --log other.log --pattern "ERROR"
+
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python -m src.plot_results              # reads results/experiments.csv
+```
+
+`--algorithm` also accepts `naive` and `kmp` (KMP and the experiment harness are not implemented yet). The CSV columns the graphs expect are documented in `src/plot_results.py`.
 
 ## Individual contribution
 
 Hamza Sultan (458446): problem model, naïve algorithm, hand-checkable test suite, and proposal/report editing.
+
+Aqil Ahmad (454880): Rabin–Karp, case-study data and validation, and graphs (see `report/rabin_karp_and_case_study.md`).
