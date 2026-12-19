@@ -1,46 +1,112 @@
-﻿# CS-251 Group 2 — Topic T6: String Matching
+# CS-251 Group 2 — Topic T6: String Matching
 
-This README section documents **Hamza Sultan's assigned contribution only**. The group must independently complete and review all implementation, algorithm analysis, experiments, and final submission content, in line with the course academic-integrity rules.
+Course: CS-251 Design and Analysis of Algorithms (Fall 2026, BSCS-13A)
 
-## Hamza's assigned work
+Group 2 members: Zakriya Mansoor (458368, coordinator), Hamza Sultan (458446), Aqil Ahmad (454880).
 
-- Define the problem model: text `T`, one pattern `P`, every exact case-sensitive match position, and the total count. Overlapping matches are included.
-- Independently implement the naïve string-matching algorithm in `src/`.
-- Independently prepare hand-checkable cases in `tests/`, including no match, one match, overlapping matches, one-character pattern, pattern equal to text, longer pattern, and matches at the beginning/end.
-- Contribute to proposal/report editing. Each member must independently write and defend the correctness and complexity discussion for the algorithm they implement.
+This project implements and compares three exact string-matching algorithms on a server-log case study:
 
-## Planned project layout
+- **Naïve search** — slides the pattern over the text and compares characters one by one.
+- **Knuth–Morris–Pratt (KMP)** — uses a Longest Proper Prefix-Suffix (LPS) failure array to avoid re-comparing text characters; O(n + m) on every input.
+- **Rabin–Karp** — rolling hash with explicit character verification of every hash hit; expected O(n + m), worst case O(n·m).
 
-- `src/` — group algorithm implementations and command-line entry point
-- `tests/` — hand-checkable correctness inputs and checks
-- `data/` — permitted case-study input or instructions/source citation for obtaining it
-- `results/` — raw experiment output, tables, and figures
-- `report/` — final report
-- `presentation/` — presentation slides
+The input contains one non-empty pattern `P` (length `m`) and one text `T` (length `n`). Every exact, case-sensitive starting position is reported, including overlapping matches, together with the total count. If `m > n`, the result is empty.
 
-## Requirements applying to the group
+## Project layout
 
-The proposal specifies exact, case-sensitive matching of one pattern against a text, reporting all starting offsets and the count, including overlapping occurrences. The case study is searching server/application logs; offsets should be mapped to line numbers. The group compares naïve search, Rabin–Karp, and KMP on common inputs, validates output against an independent reference, and reports controlled experiments. The course brief requires a reproducible command-line project package, test inputs, raw results, figures, report, and presentation.
+- `src/` — algorithm implementations, CLI, experiment harness, case study and plotting code
+  - `problem_model.py` — shared `SearchResult`, input validation, reference matcher
+  - `naive.py` — naïve exact matching
+  - `kmp.py` — KMP with `compute_lps` and `kmp_search`
+  - `rabin_karp.py` — Rabin–Karp with configurable base/modulus
+  - `run_algorithm.py` — standard command-line interface
+  - `log_generator.py` — deterministic seeded server-log generator (seed 42)
+  - `case_study.py` — log case study and validation
+  - `experiments.py` — controlled experiment harness, timing and memory measurement
+  - `plot_results.py` — matplotlib graphs from `results/experiments.csv`
+- `tests/` — hand-checkable cases, KMP tests, Rabin–Karp tests, cross-algorithm tests, case-study/plotting tests
+- `data/` — generated case-study log
+- `results/` — raw case-study output, experiment CSV/JSON and figures
+- `report/` — algorithm analyses (`kmp_and_experiments.md`, `rabin_karp_and_case_study.md`)
+- `presentation/` — presentation materials
+
+## Requirements
+
+Python 3.9 or newer. Only plotting needs a third-party package:
+
+```sh
+python -m pip install -r requirements.txt
+```
 
 ## Running the project
 
-Requires Python 3.9 or newer. Only the graphs need a third-party package. Run everything from the project root.
+Run all commands from the project root.
 
 ```sh
-python3 run_algorithm.py --algorithm rabin_karp --input data/server_log.txt --pattern "Failed password"
-python3 -m unittest discover            # tests
+# Search any UTF-8 text file with one algorithm: naive | kmp | rabin_karp
+python run_algorithm.py --algorithm kmp --input data/server_log.txt --pattern "Failed password"
+python run_algorithm.py --algorithm rabin_karp --input data/server_log.txt --pattern "ERROR" --memory
 
-python3 -m src.case_study               # regenerates data/server_log.txt, writes results/case_study*
-python3 -m src.case_study --log other.log --pattern "ERROR"
+# Run the test suite
+python -m unittest discover
 
-python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-python -m src.plot_results              # reads results/experiments.csv
+# Case study: regenerate data/server_log.txt, validate all algorithms, write results/case_study*
+python -m src.case_study
+python -m src.case_study --log other.log --pattern "ERROR"
+
+# Controlled experiments: writes results/experiments.csv and results/experiments_metadata.json
+python -m src.experiments
+python -m src.experiments --quick        # small smoke run
+
+# Generate figures from results/experiments.csv (needs matplotlib)
+python -m src.plot_results
 ```
 
-`--algorithm` also accepts `naive` and `kmp` (KMP and the experiment harness are not implemented yet). The CSV columns the graphs expect are documented in `src/plot_results.py`.
+On Windows, use `python` in place of `python3`.
 
-## Individual contribution
+## Tests
 
-Hamza Sultan (458446): problem model, naïve algorithm, hand-checkable test suite, and proposal/report editing.
+`python -m unittest discover` runs 32 tests:
 
-Aqil Ahmad (454880): Rabin–Karp, case-study data and validation, and graphs (see `report/rabin_karp_and_case_study.md`).
+- hand-checkable cases from `tests/hand_checkable_cases.json` (no match, single match, overlapping matches, `m = 1`, `m = n`, `m > n`, pattern at start/end, case sensitivity, adverse repeated-prefix cases);
+- complete KMP LPS and search tests in `tests/test_kmp.py`, including random stress cases and the O(n + m) comparison bound;
+- Rabin–Karp hashing, collision and modulus tests;
+- cross-algorithm checks that naïve, KMP and Rabin–Karp return identical positions matching the trusted `str.find` reference;
+- case-study, CLI loading and plotting tests.
+
+## Case study
+
+The log is synthetic and generated by `src/log_generator.py` with seed 42 (5,000 lines, 380,210 characters), so there are no licence or privacy restrictions. The whole log is one text `T`; each search term is a pattern `P`. Matches are converted to line numbers. Results are checked against:
+
+1. the Python `str.find` reference loop,
+2. `grep -b -o` byte offsets,
+3. the generator's planted line numbers,
+4. a hand-checked excerpt (`tests/sample_log_input.txt`).
+
+After KMP was implemented, all seven case-study patterns and the excerpt pass for naïve, KMP, Rabin–Karp, `grep` and the planted-line check. See `results/case_study_summary.md`, `results/case_study.json` and `results/case_study_matches.csv`.
+
+## Experiments
+
+`python -m src.experiments` follows the proposal's experiment plan:
+
+- fixed seed 42; input families: natural English-like text, generated server logs, random small-alphabet (`abcd`) text, random large-alphabet (printable ASCII) text, and adverse repeated-prefix text;
+- frequent, rare and absent patterns; pattern length `m` varied from 1 to 64;
+- `n` from 10,000 to 1,000,000 for the normal families, and 10,000 to 200,000 for the adverse family;
+- one warm-up run, then 10 timed repetitions per configuration using `time.perf_counter()`, reporting the median;
+- peak memory measured in a separate pass with `tracemalloc`;
+- every warm-up result validated against the reference matcher;
+- Rabin–Karp run with both the normal modulus (1,000,000,007) and a small modulus (101) to study spurious hits.
+
+Outputs:
+
+- `results/experiments.csv` — one row per configuration with the columns expected by `src/plot_results.py`;
+- `results/experiments_metadata.json` — Python/machine details, method settings, match counts and all raw per-repetition timings;
+- `results/fig_*.png` — generated figures (runtime vs `n`, adverse case, comparisons, memory, spurious hits).
+
+The analysis of KMP correctness/complexity and the experiment results is in `report/kmp_and_experiments.md`.
+
+## Individual contributions
+
+- **Hamza Sultan (458446):** problem model, naïve algorithm, hand-checkable test suite, proposal/report editing.
+- **Zakriya Mansoor (458368):** KMP implementation and tests, experiment harness and timing, raw experiment results, README, and KMP/experiment write-up (`report/kmp_and_experiments.md`).
+- **Aqil Ahmad (454880):** Rabin–Karp, case-study data and validation, and graphs (`report/rabin_karp_and_case_study.md`).

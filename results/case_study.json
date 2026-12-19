@@ -2,20 +2,21 @@
   "source": "synthetic log (seed=42, lines=5000)",
   "text_length": 380210,
   "line_count": 5000,
-  "python": "3.9.6",
-  "platform": "macOS-14.4.1-arm64-arm-64bit",
+  "python": "3.14.2",
+  "platform": "Windows-10-10.0.19045-SP0",
   "patterns": [
     {
       "pattern": "Failed password",
       "count": 441,
       "comparisons": {
         "naive": 390671,
+        "kmp": 384525,
         "rabin_karp": 6615
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -26,12 +27,13 @@
       "count": 175,
       "comparisons": {
         "naive": 393833,
+        "kmp": 384800,
         "rabin_karp": 4200
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -42,12 +44,13 @@
       "count": 168,
       "comparisons": {
         "naive": 414587,
+        "kmp": 405325,
         "rabin_karp": 2016
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -58,12 +61,13 @@
       "count": 1841,
       "comparisons": {
         "naive": 423757,
+        "kmp": 404563,
         "rabin_karp": 14728
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -74,12 +78,13 @@
       "count": 258,
       "comparisons": {
         "naive": 383291,
+        "kmp": 382267,
         "rabin_karp": 1290
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -90,12 +95,13 @@
       "count": 148,
       "comparisons": {
         "naive": 385385,
+        "kmp": 382389,
         "rabin_karp": 2516
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -106,12 +112,13 @@
       "count": 0,
       "comparisons": {
         "naive": 380347,
+        "kmp": 380369,
         "rabin_karp": 0
       },
       "spurious_hits": 0,
       "checks": {
         "naive": "pass",
-        "kmp": "not implemented",
+        "kmp": "pass",
         "rabin_karp": "pass",
         "grep": "pass",
         "planted": "pass"
@@ -121,28 +128,28 @@
   "excerpt_checks": {
     "Failed password": {
       "naive": "pass",
-      "kmp": "not implemented",
+      "kmp": "pass",
       "rabin_karp": "pass",
       "grep": "pass",
       "planted": "pass"
     },
     "10.0.0.5": {
       "naive": "pass",
-      "kmp": "not implemented",
+      "kmp": "pass",
       "rabin_karp": "pass",
       "grep": "pass",
       "planted": "pass"
     },
     "ERROR": {
       "naive": "pass",
-      "kmp": "not implemented",
+      "kmp": "pass",
       "rabin_karp": "pass",
       "grep": "pass",
       "planted": "pass"
     },
     "kernel panic": {
       "naive": "pass",
-      "kmp": "not implemented",
+      "kmp": "pass",
       "rabin_karp": "pass",
       "grep": "pass",
       "planted": "pass"
