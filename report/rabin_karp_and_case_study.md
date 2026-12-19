@@ -107,7 +107,7 @@ Each result is compared with four references:
 | `ERROR` | 3, 5 |
 | `kernel panic` | none |
 
-All checks pass for the naïve method and Rabin–Karp.
+All checks pass for the naïve method, KMP and Rabin–Karp.
 
 ### 2.4 Results
 
@@ -132,4 +132,4 @@ Each pattern appears at most once per line, so the number of matches equals the 
 ### 2.6 Limitations
 
 - The log is artificial, so its counts say nothing about real systems.
-- KMP is not yet included in the checks. It will be included automatically once it is implemented.
+- KMP is now included in the checks and passes all patterns.

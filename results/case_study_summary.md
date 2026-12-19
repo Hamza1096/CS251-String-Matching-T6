@@ -4,13 +4,13 @@ Source: synthetic log (seed=42, lines=5000) (n = 380210 characters, 5000 lines)
 
 | Pattern | Matches | naive | kmp | rabin_karp | grep | planted |
 |---|---:|---|---|---|---|---|
-| `Failed password` | 441 | pass | not implemented | pass | pass | pass |
-| `Failed password for root` | 175 | pass | not implemented | pass | pass | pass |
-| `203.0.113.45` | 168 | pass | not implemented | pass | pass | pass |
-| `10.0.0.5` | 1841 | pass | not implemented | pass | pass | pass |
-| `ERROR` | 258 | pass | not implemented | pass | pass | pass |
-| `ERROR DiskMonitor` | 148 | pass | not implemented | pass | pass | pass |
-| `kernel panic` | 0 | pass | not implemented | pass | pass | pass |
+| `Failed password` | 441 | pass | pass | pass | pass | pass |
+| `Failed password for root` | 175 | pass | pass | pass | pass | pass |
+| `203.0.113.45` | 168 | pass | pass | pass | pass | pass |
+| `10.0.0.5` | 1841 | pass | pass | pass | pass | pass |
+| `ERROR` | 258 | pass | pass | pass | pass | pass |
+| `ERROR DiskMonitor` | 148 | pass | pass | pass | pass | pass |
+| `kernel panic` | 0 | pass | pass | pass | pass | pass |
 
 Hand-checked excerpt: pass
 
