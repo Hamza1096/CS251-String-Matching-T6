@@ -24,7 +24,7 @@ This module implements the experiment plan in the project proposal:
 Usage (from the project root):
     python -m src.experiments
     python -m src.experiments --output-dir results --repetitions 10 --seed 42
-    python -m src.experiments --quick        # small smoke run
+    python -m src.experiments --quick        # fast smoke run -> results/quick/
 """
 
 from __future__ import annotations
@@ -422,15 +422,21 @@ def measure_scenarios(
     scenarios: Sequence[Scenario],
     repetitions: int = DEFAULT_REPETITIONS,
     validate: bool = True,
+    progress: Optional[Callable[[int, int, Scenario], None]] = None,
 ) -> list[ExperimentRow]:
-    """Run all algorithms on every scenario and return the measured rows."""
+    """Run all algorithms on every scenario and return the measured rows.
+
+    If `progress` is given, it is called after each scenario with
+    `(completed, total, scenario)`.
+    """
     if repetitions < 1:
         raise ValueError("repetitions must be >= 1.")
 
     specs = _algorithm_specs()
     rows: list[ExperimentRow] = []
+    total = len(scenarios)
 
-    for scenario in scenarios:
+    for scenario_index, scenario in enumerate(scenarios, start=1):
         text, pattern = scenario.text, scenario.pattern
         expected = reference_find_all(text, pattern) if validate else None
 
@@ -460,6 +466,9 @@ def measure_scenarios(
                     match_count=warm_result.count,
                 )
             )
+
+        if progress is not None:
+            progress(scenario_index, total, scenario)
 
     family_rank = {
         name: i
@@ -574,10 +583,13 @@ def run_experiment_suite(
     sizes: Sequence[int] = DEFAULT_SIZES,
     adverse_sizes: Sequence[int] = DEFAULT_ADVERSE_SIZES,
     validate: bool = True,
+    progress: Optional[Callable[[int, int, Scenario], None]] = None,
 ) -> list[ExperimentRow]:
     """Build scenarios, measure them, write CSV/JSON results, and return rows."""
     scenarios = build_scenarios(seed=seed, sizes=sizes, adverse_sizes=adverse_sizes)
-    rows = measure_scenarios(scenarios, repetitions=repetitions, validate=validate)
+    rows = measure_scenarios(
+        scenarios, repetitions=repetitions, validate=validate, progress=progress
+    )
     write_results(
         rows,
         output_dir,
@@ -613,13 +625,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run controlled string-matching experiments."
     )
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Directory for results files (default: results; results/quick with --quick).",
+    )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--repetitions", type=int, default=DEFAULT_REPETITIONS)
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="Small smoke run (2 repetitions, shorter inputs) instead of the full suite.",
+        help="Small smoke run (2 repetitions, shorter inputs) written to results/quick by default.",
     )
     return parser
 
@@ -638,21 +655,47 @@ def main(argv: Optional[list[str]] = None) -> int:
         sizes = (2_000, 10_000)
         adverse_sizes = (1_000, 4_000, 10_000)
 
+    output_dir = args.output_dir
+    if output_dir is None:
+        output_dir = DEFAULT_OUTPUT_DIR / "quick" if args.quick else DEFAULT_OUTPUT_DIR
+
+    interactive = sys.stdout.isatty()
+
+    def report(done: int, total: int, scenario: Scenario) -> None:
+        label = f"{scenario.family}/{scenario.case} (n={scenario.n}, m={scenario.m})"
+        if interactive:
+            print(f"\r[{done}/{total}] {label}".ljust(72), end="", flush=True)
+        else:
+            print(f"[{done}/{total}] {label}", flush=True)
+
+    print(
+        f"Running {repetitions} timed repetitions per configuration "
+        f"(seed={seed}, quick={args.quick})...",
+        flush=True,
+    )
+    start = time.perf_counter()
     try:
         rows = run_experiment_suite(
-            output_dir=args.output_dir,
+            output_dir=output_dir,
             seed=seed,
             repetitions=repetitions,
             sizes=sizes,
             adverse_sizes=adverse_sizes,
+            progress=report,
         )
     except (OSError, ValueError, AssertionError) as exc:
+        if interactive:
+            print()
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
+    if interactive:
+        print()
+    elapsed = time.perf_counter() - start
     print(
-        f"Wrote {len(rows)} rows to {args.output_dir / 'experiments.csv'} "
-        f"and metadata to {args.output_dir / 'experiments_metadata.json'}"
+        f"Done: {len(rows)} rows in {elapsed:.1f}s\n"
+        f"  CSV:      {output_dir / 'experiments.csv'}\n"
+        f"  Metadata: {output_dir / 'experiments_metadata.json'}"
     )
     return 0
 
