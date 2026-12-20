@@ -1,0 +1,8 @@
+{
+  "id": "single_char_exact_match",
+  "name": "Single-character exact match",
+  "category": "boundary",
+  "description": "Text and pattern are the same single character (n = m = 1).",
+  "text": "x",
+  "pattern": "x"
+}

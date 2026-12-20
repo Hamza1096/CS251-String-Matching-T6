@@ -1,0 +1,8 @@
+{
+  "id": "multiline_pattern",
+  "name": "Pattern spanning two lines",
+  "category": "multiline",
+  "description": "A pattern that contains a newline character.",
+  "text": "line1\nline2\nline3\n",
+  "pattern": "line2\nline3"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "case_sensitive_check",
+  "name": "Case sensitive check",
+  "category": "case",
+  "description": "Exact case-sensitive matching ignores different casing.",
+  "text": "Error error ERROR",
+  "pattern": "ERROR"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "self_overlapping_pattern",
+  "name": "Self-overlapping pattern",
+  "category": "overlap",
+  "description": "Every shift of a self-overlapping pattern is reported.",
+  "text": "abababab",
+  "pattern": "abab"
+}

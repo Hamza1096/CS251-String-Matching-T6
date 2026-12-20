@@ -1,0 +1,8 @@
+{
+  "id": "empty_text",
+  "name": "Empty text",
+  "category": "boundary",
+  "description": "Boundary case n = 0, m = 1 (m > n).",
+  "text": "",
+  "pattern": "a"
+}

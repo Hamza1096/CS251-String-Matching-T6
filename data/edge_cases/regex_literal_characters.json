@@ -1,0 +1,8 @@
+{
+  "id": "regex_literal_characters",
+  "name": "Regular-expression characters are literal",
+  "category": "ordinary",
+  "description": "Characters such as . * [ ] are matched literally, not as a regex.",
+  "text": "a.b*c[a-z] a.b*c",
+  "pattern": "b*c["
+}

@@ -1,0 +1,8 @@
+{
+  "id": "overlapping_matches_alternating",
+  "name": "Overlapping matches alternating",
+  "category": "overlap",
+  "description": "Overlapping occurrences with alternating characters.",
+  "text": "abababa",
+  "pattern": "aba"
+}

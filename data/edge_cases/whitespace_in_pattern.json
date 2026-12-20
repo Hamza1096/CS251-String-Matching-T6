@@ -1,0 +1,8 @@
+{
+  "id": "whitespace_in_pattern",
+  "name": "Pattern with spaces",
+  "category": "multiline",
+  "description": "Patterns can contain exact spaces and punctuation.",
+  "text": "x ERROR y ERROR z ERROR",
+  "pattern": "ERROR y"
+}

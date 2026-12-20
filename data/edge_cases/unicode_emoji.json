@@ -1,0 +1,8 @@
+{
+  "id": "unicode_emoji",
+  "name": "Emoji characters",
+  "category": "unicode",
+  "description": "Exact matching on text with emoji code points.",
+  "text": "log😀ERROR😀end",
+  "pattern": "ERROR😀"
+}

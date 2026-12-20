@@ -1,0 +1,8 @@
+{
+  "id": "random_small_alphabet",
+  "name": "Random small-alphabet text (seed 42)",
+  "category": "random",
+  "description": "Deterministic random text over {a, b} with frequent overlapping matches.",
+  "text": "aabaaaaabaaaaaaababbaabbbaabaababbbabababbaaaabaaabbbbabbabaaaabbbabaaabbbaababbbabaabbbbaabaaaaababbbbaabbabbababaabaabaabbaabbaaaaabaaababbaabbbbbaaaabaaaaaaaaabaabbaababbaaabbbbbaaabbaaaabababbaabaaaaaabbbabaababbbbbbaabaaabaabaaaaaaabaa",
+  "pattern": "abab"
+}

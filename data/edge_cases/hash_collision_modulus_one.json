@@ -1,0 +1,10 @@
+{
+  "id": "hash_collision_modulus_one",
+  "name": "Rabin–Karp modulus 1 (every window a hash hit)",
+  "category": "collision",
+  "description": "Every window hashes to 0, so every window needs character verification.",
+  "text": "abcab",
+  "pattern": "ab",
+  "base": 256,
+  "modulus": 1
+}

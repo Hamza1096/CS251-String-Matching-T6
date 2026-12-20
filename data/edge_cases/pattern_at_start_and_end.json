@@ -1,0 +1,8 @@
+{
+  "id": "pattern_at_start_and_end",
+  "name": "Pattern at start and end",
+  "category": "ordinary",
+  "description": "Pattern occurs at index 0 and at index n - m.",
+  "text": "ab_middle_ab",
+  "pattern": "ab"
+}

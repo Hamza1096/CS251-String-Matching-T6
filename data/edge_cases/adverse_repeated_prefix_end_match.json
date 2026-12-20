@@ -1,0 +1,8 @@
+{
+  "id": "adverse_repeated_prefix_end_match",
+  "name": "Adverse repeated prefix end match",
+  "category": "adverse",
+  "description": "Repeated-prefix pattern matching only at the final shift.",
+  "text": "aaaaaab",
+  "pattern": "aaab"
+}

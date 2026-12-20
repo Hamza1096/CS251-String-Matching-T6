@@ -1,0 +1,8 @@
+{
+  "id": "adverse_repeated_prefix_no_match",
+  "name": "Adverse repeated prefix no match",
+  "category": "adverse",
+  "description": "Worst-case repeated-prefix pattern for naive search: (n - m + 1) * m = 5 * 4 = 20 comparisons.",
+  "text": "aaaaaaaa",
+  "pattern": "aaab"
+}

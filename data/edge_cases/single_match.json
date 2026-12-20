@@ -1,0 +1,8 @@
+{
+  "id": "single_match",
+  "name": "Single match",
+  "category": "ordinary",
+  "description": "Pattern appears exactly once in the middle.",
+  "text": "hello world!",
+  "pattern": "world"
+}

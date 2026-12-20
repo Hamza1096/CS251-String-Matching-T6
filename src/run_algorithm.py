@@ -4,6 +4,9 @@ Standard Command-Line Interface for Topic T6: Exact String Matching.
 Usage:
     python run_algorithm.py --algorithm <name> --input <file> [--pattern <P>]
     python -m src.run_algorithm --algorithm <name> --input <file> [--pattern <P>]
+    python -m src.naive --input <file> --pattern <P>
+    python -m src.kmp --input <file> --pattern <P>
+    python -m src.rabin_karp --input <file> --pattern <P>
 
 Where:
     --algorithm   One of: naive, kmp, rabin_karp
@@ -11,6 +14,8 @@ Where:
                   or a JSON file containing {"text": "...", "pattern": "..."}.
     --pattern     Exact pattern string to search for (case-sensitive).
     --pattern-file Path to a file containing the pattern string.
+    --base        Rabin-Karp base (default 256).
+    --modulus     Rabin-Karp modulus (default 1000000007).
     --memory      Also measure peak memory usage (tracemalloc) in a separate pass.
 """
 
@@ -22,12 +27,12 @@ import sys
 import time
 import tracemalloc
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 from src.kmp import kmp_search
 from src.naive import naive_search
 from src.problem_model import SearchResult
-from src.rabin_karp import rabin_karp_search
+from src.rabin_karp import DEFAULT_BASE, DEFAULT_MODULUS, rabin_karp_search
 
 ALGORITHMS: dict[str, Callable[[str, str], SearchResult]] = {
     "naive": naive_search,
@@ -82,19 +87,26 @@ def execute_algorithm(
     text: str,
     pattern: str,
     measure_memory: bool = False,
+    base: int = DEFAULT_BASE,
+    modulus: int = DEFAULT_MODULUS,
 ) -> SearchResult:
     """Run the selected algorithm and measure execution time (and optionally peak memory)."""
     fn = ALGORITHMS[algorithm_name]
 
+    def invoke() -> SearchResult:
+        if algorithm_name == "rabin_karp":
+            return fn(text, pattern, base=base, modulus=modulus)
+        return fn(text, pattern)
+
     start = time.perf_counter()
-    result = fn(text, pattern)
+    result = invoke()
     elapsed = time.perf_counter() - start
     result.elapsed_seconds = elapsed
 
     if measure_memory:
         # Measure memory in a separate pass so tracemalloc overhead does not skew runtime.
         tracemalloc.start()
-        _ = fn(text, pattern)
+        _ = invoke()
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
         result.peak_memory_bytes = peak
@@ -102,14 +114,15 @@ def execute_algorithm(
     return result
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(default_algorithm: Optional[str] = None) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="run_algorithm",
         description="Run exact string-matching algorithms (CS-251 Group 2, Topic T6).",
     )
     parser.add_argument(
         "--algorithm",
-        required=True,
+        required=default_algorithm is None,
+        default=default_algorithm,
         choices=sorted(ALGORITHMS.keys()),
         help="Algorithm to execute.",
     )
@@ -131,6 +144,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to file containing pattern string P.",
     )
     parser.add_argument(
+        "--base",
+        type=int,
+        default=DEFAULT_BASE,
+        help="Rabin-Karp rolling-hash base (default: 256).",
+    )
+    parser.add_argument(
+        "--modulus",
+        type=int,
+        default=DEFAULT_MODULUS,
+        help="Rabin-Karp rolling-hash modulus (default: 1000000007).",
+    )
+    parser.add_argument(
         "--memory",
         action="store_true",
         help="Measure peak memory usage via tracemalloc (separate pass).",
@@ -138,13 +163,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+def main(argv: list[str] | None = None, default_algorithm: Optional[str] = None) -> int:
+    parser = build_parser(default_algorithm=default_algorithm)
     args = parser.parse_args(argv)
 
     try:
         text, pattern = load_input(args.input, args.pattern, args.pattern_file)
-        result = execute_algorithm(args.algorithm, text, pattern, measure_memory=args.memory)
+        result = execute_algorithm(
+            args.algorithm,
+            text,
+            pattern,
+            measure_memory=args.memory,
+            base=args.base,
+            modulus=args.modulus,
+        )
     except NotImplementedError as exc:
         print(f"[NOT IMPLEMENTED] {exc}", file=sys.stderr)
         return 2
@@ -165,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Positions        : {positions_display}")
     print(f"Comparisons      : {result.comparisons}")
     if result.algorithm == "rabin_karp":
+        print(f"Base             : {args.base}")
+        print(f"Modulus          : {args.modulus}")
         print(f"Spurious hits    : {result.spurious_hits}")
     print(f"Execution time   : {result.elapsed_seconds * 1000:.6f} ms")
     if result.peak_memory_bytes is not None:

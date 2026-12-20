@@ -1,0 +1,9 @@
+{
+  "id": "validation_empty_pattern",
+  "name": "Empty pattern is rejected",
+  "category": "validation",
+  "description": "Every algorithm must raise ValueError when the pattern length is 0.",
+  "text": "abc",
+  "pattern": "",
+  "expect_error": "ValueError"
+}

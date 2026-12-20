@@ -1,0 +1,10 @@
+{
+  "id": "hash_collision_anagram",
+  "name": "Rabin–Karp anagram collision (q = 255)",
+  "category": "collision",
+  "description": "With base 256 and modulus 255, anagrams collide; verification rejects them.",
+  "text": "baab",
+  "pattern": "ab",
+  "base": 256,
+  "modulus": 255
+}
