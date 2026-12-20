@@ -1,0 +1,8 @@
+{
+  "id": "log_absent_pattern",
+  "name": "Log excerpt: absent pattern",
+  "category": "log",
+  "description": "Unsuccessful search on the log excerpt.",
+  "text": "2026-10-12 08:15:01 INFO AuthService User login succeeded ip=192.168.1.10\r\n2026-10-12 08:15:14 WARN AuthService Failed password for admin from 10.0.0.5\r\n2026-10-12 08:15:19 ERROR DiskMonitor I/O timeout on /dev/sda1\r\n2026-10-12 08:15:22 WARN AuthService Failed password for root from 10.0.0.5\r\n2026-10-12 08:15:30 ERROR DiskMonitor I/O timeout on /dev/sda1\r\n",
+  "pattern": "kernel panic"
+}

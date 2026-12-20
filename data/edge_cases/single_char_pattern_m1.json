@@ -1,0 +1,8 @@
+{
+  "id": "single_char_pattern_m1",
+  "name": "Single char pattern m1",
+  "category": "boundary",
+  "description": "Boundary case m = 1 with multiple matches.",
+  "text": "banana",
+  "pattern": "a"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "pattern_longer_than_text",
+  "name": "Pattern longer than text",
+  "category": "boundary",
+  "description": "Boundary case m > n; no shifts possible.",
+  "text": "abc",
+  "pattern": "abcdef"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "pattern_occurs_every_position",
+  "name": "Pattern at every position",
+  "category": "overlap",
+  "description": "Uniform text with a short pattern; every start matches and overlaps.",
+  "text": "aaaaa",
+  "pattern": "aa"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "pattern_equals_text_mismatch",
+  "name": "Pattern equals text mismatch",
+  "category": "boundary",
+  "description": "Boundary case m = n with mismatch at last character.",
+  "text": "exact",
+  "pattern": "exacz"
+}

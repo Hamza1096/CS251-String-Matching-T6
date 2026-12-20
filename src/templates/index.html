@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="CS-251 Group 2 Topic T6: interactive web GUI for Naïve, KMP and Rabin–Karp exact string matching.">
+<title>CS-251 Group 2 — Topic T6 String Matching</title>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("t6-theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    } catch (e) { /* localStorage may be blocked */ }
+  })();
+</script>
+<style>
+  :root {
+    --bg: #f2f5fa;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #eef3fa;
+    --text: #111827;
+    --muted: #4b5563;
+    --subtle: #5f6b7d;
+    --border: #d7dfec;
+    --border-strong: #b6c2d6;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #e7efff;
+    --accent-text: #1e3a8a;
+    --success: #11663a;
+    --success-soft: #e2f5e9;
+    --danger: #b42318;
+    --danger-soft: #fdecea;
+    --warning: #855800;
+    --warning-soft: #fff4d6;
+    --code-bg: #eef2f9;
+    --pre-bg: #0f172a;
+    --pre-text: #e2e8f0;
+    --focus: #1d4ed8;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 6px 18px rgba(16, 24, 40, 0.07);
+    --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.12);
+    --mono: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0a1120;
+    --surface: #111a2e;
+    --surface-2: #162139;
+    --surface-3: #1b2946;
+    --text: #e8eef8;
+    --muted: #a9b6ca;
+    --subtle: #93a2b8;
+    --border: #2a3854;
+    --border-strong: #41537a;
+    --accent: #7aa2ff;
+    --accent-hover: #a2bcff;
+    --accent-soft: #1a2a4e;
+    --accent-text: #cfe0ff;
+    --success: #6ee7a8;
+    --success-soft: #103324;
+    --danger: #ff9d95;
+    --danger-soft: #3b1a19;
+    --warning: #ffd479;
+    --warning-soft: #382d11;
+    --code-bg: #1a2740;
+    --pre-bg: #050a13;
+    --pre-text: #dbe7f7;
+    --focus: #9db8ff;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; }
+  p { margin: 0 0 10px; }
+  a { color: var(--accent); }
+  code, .mono { font-family: var(--mono); }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -60px; z-index: 100;
+    background: var(--accent); color: #fff; padding: 10px 16px;
+    border-radius: var(--radius-sm); font-weight: 600; text-decoration: none;
+    transition: top 0.15s ease;
+  }
+  .skip-link:focus { top: 12px; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 420px at 88% -10%, rgba(45, 212, 191, 0.38), transparent 60%),
+      radial-gradient(700px 380px at 8% 120%, rgba(99, 102, 241, 0.45), transparent 62%),
+      linear-gradient(135deg, #0f2252 0%, #1b3e91 52%, #0d5f73 100%);
+    color: #fff;
+    padding: 30px 0 28px;
+  }
+  .hero-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap;
+  }
+  .hero-top > div { min-width: 0; }
+  img, svg { max-width: 100%; }
+  .hero-brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #cfe0ff; margin-bottom: 10px;
+  }
+  .hero-brand .mark {
+    display: inline-grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 8px; background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0;
+  }
+  .hero h1 {
+    margin: 0 0 8px; font-size: clamp(24px, 3.4vw, 36px); font-weight: 750;
+    letter-spacing: -0.02em; max-width: 900px;
+  }
+  .hero .subtitle {
+    margin: 0; color: #dbe7ff; max-width: 820px; font-size: 14.5px;
+  }
+  .hero .chips { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 12px; font-weight: 600; color: #f1f6ff;
+    backdrop-filter: blur(4px);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff; border-radius: 999px; padding: 8px 14px;
+    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    min-height: 40px; white-space: nowrap;
+  }
+  .theme-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+  .theme-toggle .icon { font-size: 15px; line-height: 1; }
+
+  /* ---------- Nav ---------- */
+  nav.tabs {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  nav.tabs .wrap {
+    display: flex; gap: 4px; padding: 8px 20px;
+    overflow-x: auto; scrollbar-width: thin;
+  }
+  nav.tabs a {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--muted); font-weight: 600;
+    font-size: 13px; padding: 9px 13px; border-radius: 999px;
+    min-height: 40px; white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  nav.tabs a .step {
+    display: inline-grid; place-items: center; width: 20px; height: 20px;
+    border-radius: 999px; background: var(--surface-3); color: var(--muted);
+    font-size: 11px; font-variant-numeric: tabular-nums;
+  }
+  nav.tabs a:hover { background: var(--accent-soft); color: var(--accent-text); }
+  nav.tabs a[aria-current="true"] {
+    background: var(--accent); color: #fff;
+  }
+  /* In dark mode the accent is light, so use dark text on it. */
+  html[data-theme="dark"] button.btn:not(.secondary):not(.ghost) { background: var(--accent); color: #081120; }
+  html[data-theme="dark"] button.btn:not(.secondary):not(.ghost):hover { background: var(--accent-hover); }
+  nav.tabs a[aria-current="true"] .step {
+    background: rgba(255, 255, 255, 0.24); color: #fff;
+  }
+  html[data-theme="dark"] nav.tabs a[aria-current="true"] { color: #081120; }
+  html[data-theme="dark"] nav.tabs a[aria-current="true"] .step {
+    background: rgba(0, 0, 0, 0.16); color: #081120;
+  }
+
+  main.wrap { padding: 26px 20px 64px; }
+
+  /* ---------- Sections ---------- */
+  section.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 84px;
+  }
+  .section-head { margin-bottom: 18px; }
+  .section-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent-text);
+    background: var(--accent-soft); border-radius: 999px;
+    padding: 4px 10px; margin-bottom: 10px;
+  }
+  section.panel > h2 {
+    margin: 0 0 6px; font-size: clamp(20px, 2.2vw, 25px); font-weight: 750;
+    display: flex; align-items: center; gap: 10px;
+  }
+  section.panel > h2 .num {
+    display: inline-grid; place-items: center; flex: 0 0 auto;
+    width: 30px; height: 30px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent-text);
+    font-size: 14px; font-weight: 700;
+  }
+  .lead { color: var(--muted); margin: 0; font-size: 14px; max-width: 900px; }
+  .lead code, .hint code {
+    background: var(--code-bg); border-radius: 5px; padding: 1px 5px;
+    font-size: 12px; word-break: break-word;
+  }
+  h3.subhead {
+    margin: 24px 0 10px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h3.subhead::before {
+    content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--accent);
+  }
+
+  /* ---------- Forms ---------- */
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; margin-bottom: 14px;
+  }
+  .form-grid > *, .toolbar > *, .scenario-toolbar > * { min-width: 0; }
+  .form-grid .span-all { grid-column: 1 / -1; }
+  label.field {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 13px; font-weight: 650; color: var(--text);
+  }
+  .hint { font-weight: 400; color: var(--subtle); font-size: 12px; line-height: 1.45; }
+  input[type="text"], input[type="number"], input[type="search"], select, textarea {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    font: inherit; color: var(--text); background: var(--surface);
+    min-height: 42px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input::placeholder, textarea::placeholder { color: var(--subtle); opacity: 0.85; }
+  input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  input[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent);
+  }
+  textarea {
+    min-height: 150px; resize: vertical;
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  }
+  select { cursor: pointer; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .row.end { justify-content: flex-end; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 10px 12px; margin-bottom: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toolbar .spacer { flex: 1 1 auto; }
+  .check {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text); cursor: pointer; min-height: 40px;
+    user-select: none;
+  }
+  .check input[type="checkbox"] {
+    width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;
+  }
+
+  /* ---------- Buttons ---------- */
+  button.btn, a.btn, label.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: 9px 16px; min-height: 42px;
+    font: inherit; font-weight: 650; font-size: 13.5px; line-height: 1.2;
+    background: var(--accent); color: #fff;
+    text-decoration: none; white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+  }
+  button.btn:hover, a.btn:hover, label.btn:hover { background: var(--accent-hover); }
+  button.btn:active, a.btn:active, label.btn:active { transform: translateY(1px); }
+  button.btn:focus-visible, a.btn:focus-visible, label.btn:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  button.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  button.btn.secondary, a.btn.secondary, label.btn.secondary {
+    background: var(--surface); color: var(--text); border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  button.btn.secondary:hover, a.btn.secondary:hover, label.btn.secondary:hover {
+    background: var(--surface-3); border-color: var(--muted);
+  }
+  button.btn.ghost {
+    background: transparent; color: var(--accent-text); border-color: transparent;
+    padding-inline: 10px; min-height: 36px;
+  }
+  button.btn.ghost:hover { background: var(--accent-soft); }
+  button.btn.small { padding: 6px 12px; min-height: 36px; font-size: 12.5px; }
+  button.btn.is-loading { position: relative; color: transparent !important; pointer-events: none; }
+  button.btn.is-loading::after {
+    content: ""; position: absolute; width: 16px; height: 16px;
+    border: 2px solid currentColor; border-top-color: transparent;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    color: #fff;
+  }
+  html[data-theme="dark"] button.btn.is-loading::after { border-color: #081120; border-top-color: transparent; }
+  button.btn.secondary.is-loading::after, button.btn.ghost.is-loading::after { color: var(--text); }
+  button.btn.is-loading.secondary, button.btn.is-loading.ghost { color: transparent !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Status / alerts ---------- */
+  .status-line {
+    display: flex; align-items: flex-start; gap: 8px;
+    min-height: 22px; font-size: 13px; color: var(--muted);
+    margin: 10px 0; font-weight: 500;
+  }
+  .status-line:empty { display: none; }
+  .status-line::before { font-weight: 700; line-height: 1.5; }
+  .status-line.ok { color: var(--success); font-weight: 600; }
+  .status-line.ok::before { content: "✓"; }
+  .status-line.error { color: var(--danger); font-weight: 650; }
+  .status-line.error::before { content: "!"; }
+  .status-line:not(.ok):not(.error)::before { content: "•"; color: var(--accent); }
+  .note {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--warning-soft); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 13px; color: var(--text); margin-bottom: 14px;
+  }
+  .note .note-icon { color: var(--warning); font-weight: 800; }
+
+  /* ---------- Tables ---------- */
+  .table-scroll {
+    max-height: 440px; overflow: auto; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  caption {
+    text-align: left; padding: 8px 10px; font-size: 12px; color: var(--muted);
+    background: var(--surface-2);
+  }
+  th, td {
+    padding: 9px 11px; border-bottom: 1px solid var(--border);
+    text-align: left; vertical-align: top;
+  }
+  th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--surface-3); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted); font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+  tbody tr:hover { background: var(--accent-soft); }
+  td.mono { font-family: var(--mono); font-size: 12px; word-break: break-word; }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 750; letter-spacing: 0.02em;
+    white-space: nowrap; border: 1px solid transparent;
+  }
+  .badge::before { font-size: 10px; }
+  .badge.pass { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+  .badge.pass::before { content: "✓"; }
+  .badge.fail { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 28%, transparent); }
+  .badge.fail::before { content: "✕"; }
+  .badge.info { background: var(--accent-soft); color: var(--accent-text); }
+  .badge.warn { background: var(--warning-soft); color: var(--warning); }
+  .badge.neutral { background: var(--surface-3); color: var(--muted); border-color: var(--border); }
+
+  /* ---------- Scenario area ---------- */
+  .scenario-toolbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; align-items: end; margin-bottom: 12px;
+    padding: 14px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .scenario-toolbar .toolbar-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    grid-column: 1 / -1;
+  }
+  .scenario-summary-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 14px 0 10px;
+  }
+  .scenario-count { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .scenario-layout { display: grid; gap: 14px; }
+  .card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+  .card.pass { border-left: 4px solid var(--success); }
+  .card.fail { border-left: 4px solid var(--danger); }
+  .card[hidden] { display: none; }
+  .scenario-head {
+    display: flex; justify-content: space-between; gap: 12px;
+    align-items: flex-start; flex-wrap: wrap;
+  }
+  .scenario-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scenario-title strong { font-size: 15.5px; font-weight: 700; }
+  .scenario-meta {
+    color: var(--muted); font-size: 13px; margin: 8px 0 10px;
+    line-height: 1.6;
+  }
+  .scenario-meta code, code.inline {
+    background: var(--code-bg); border-radius: 5px; padding: 1px 6px;
+    font-family: var(--mono); font-size: 12px; word-break: break-word;
+    color: var(--text);
+  }
+  details { margin-top: 8px; }
+  summary {
+    cursor: pointer; font-size: 13px; font-weight: 650; color: var(--accent-text);
+    padding: 6px 0; min-height: 32px; display: list-item;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* ---------- Code blocks ---------- */
+  .code-block {
+    position: relative; margin-top: 8px;
+    border-radius: var(--radius-sm); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 10px 6px 12px;
+    background: var(--surface-3); border-bottom: 1px solid var(--border);
+    font-size: 11.5px; font-weight: 650; color: var(--muted);
+  }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 4px 9px; font: inherit; font-size: 11.5px; font-weight: 650;
+    cursor: pointer; min-height: 30px;
+  }
+  .copy-btn:hover { background: var(--accent-soft); color: var(--accent-text); }
+  pre.cmd, pre.output {
+    margin: 0; padding: 12px 14px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+  }
+  pre.cmd { background: var(--pre-bg); color: var(--pre-text); }
+  pre.output { background: var(--surface-2); color: var(--text); max-height: 440px; }
+
+  /* ---------- Results ---------- */
+  .result-area { margin-top: 10px; scroll-margin-top: 90px; }
+  .result-box {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; background: var(--surface-2); margin-top: 8px;
+  }
+  .result-box h4 {
+    margin: 0 0 8px; font-size: 13.5px; color: var(--text);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .result-summary { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+  .result-summary strong { color: var(--text); }
+  .result-summary code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 5px;
+    font-size: 12px; color: var(--text); word-break: break-word;
+  }
+
+  /* ---------- Figures / split ---------- */
+  .fig-grid, .split {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px; margin-top: 12px;
+  }
+  .fig-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; background: var(--surface); box-shadow: var(--shadow-sm);
+  }
+  .fig-card img {
+    width: 100%; height: auto; display: block; border-radius: 7px;
+    background: var(--surface-2);
+  }
+  .fig-card figcaption {
+    margin: 8px 2px 0; font-size: 12px; color: var(--muted);
+    font-family: var(--mono); word-break: break-word;
+  }
+  .footer {
+    text-align: center; color: var(--muted); font-size: 12.5px;
+    padding: 8px 0 34px;
+  }
+  .footer a { color: var(--accent-text); font-weight: 600; }
+
+  .toast-region {
+    position: fixed; right: 16px; bottom: 16px; z-index: 80;
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: min(360px, calc(100vw - 32px));
+  }
+  .toast {
+    background: var(--text); color: var(--surface);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
+    animation: toast-in 0.2s ease;
+  }
+  .toast.error { background: var(--danger); color: #fff; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 14px; }
+    header.hero { padding: 22px 0 22px; }
+    section.panel { padding: 18px 14px; border-radius: var(--radius); }
+    main.wrap { padding: 18px 14px 48px; }
+    nav.tabs .wrap { padding: 6px 10px; }
+    .scenario-toolbar { grid-template-columns: 1fr; }
+    .scenario-toolbar .toolbar-actions .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="hero-brand"><span class="mark">T6</span> CS-251 · Design and Analysis of Algorithms · Fall 2026</div>
+        <h1>Topic T6: Exact String Matching — Interactive Web GUI</h1>
+        <p class="subtitle">BSCS-13A · Group 2: Zakriya Mansoor (458368), Hamza Sultan (458446), Aqil Ahmad (454880)</p>
+        <div class="chips" aria-label="Project summary">
+          <span class="chip">Naïve search — O(n·m) worst case</span>
+          <span class="chip">KMP — O(n + m) on every input</span>
+          <span class="chip">Rabin–Karp — rolling hash + verification</span>
+          <span class="chip">Case study — server and application logs</span>
+        </div>
+      </div>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle dark or light theme">
+        <span class="icon" aria-hidden="true" id="theme-icon">◐</span>
+        <span class="label" id="theme-label">Theme</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#search"><span class="step" aria-hidden="true">1</span> Custom search</a>
+    <a href="#scenarios"><span class="step" aria-hidden="true">2</span> Edge cases &amp; scenarios</a>
+    <a href="#case-study"><span class="step" aria-hidden="true">3</span> Log case study</a>
+    <a href="#experiments"><span class="step" aria-hidden="true">4</span> Experiments &amp; figures</a>
+    <a href="#tests"><span class="step" aria-hidden="true">5</span> Unit tests</a>
+    <a href="#cli"><span class="step" aria-hidden="true">6</span> CMD reference</a>
+  </div>
+</nav>
+
+<main class="wrap" id="main-content">
+
+  <!-- 1. Custom search -->
+  <section class="panel" id="search" aria-labelledby="search-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 1 · GUI form of run_algorithm.py</span>
+      <h2 id="search-heading"><span class="num" aria-hidden="true">1</span> Custom search</h2>
+      <p class="lead">Enter any text and pattern, pick one algorithm or all three, and compare positions, counts, comparisons, time and memory against the trusted <code>str.find</code> reference.</p>
+    </div>
+
+    <div class="toolbar">
+      <label class="field" style="flex:1 1 280px; gap:4px;">
+        <span class="sr-only">Load a project data file</span>
+        <span class="hint">Project data file</span>
+        <select id="sample-select">
+          {% for key, label in sample_labels.items() %}
+          <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn secondary" type="button" onclick="loadSample()">Load selected file</button>
+      <label class="btn secondary" style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+        <span>Load local file</span>
+        <input type="file" id="file-input" class="sr-only" onchange="loadLocalFile(this)">
+      </label>
+      <button class="btn ghost" type="button" onclick="clearText()">Clear text</button>
+      <span class="spacer" aria-hidden="true"></span>
+      <button class="btn secondary" type="button" onclick="setCollisionExample()">Load collision example</button>
+    </div>
+
+    <div class="form-grid">
+      <label class="field span-all">
+        <span>Text T <span class="hint" id="text-count" aria-live="off">n = 19 characters</span></span>
+        <textarea id="text-input" spellcheck="false" oninput="updateCharCount()" aria-describedby="text-count">hello world! hello</textarea>
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Pattern P <span class="hint">non-empty, case-sensitive</span></span>
+        <input type="text" id="pattern-input" value="hello" spellcheck="false" autocomplete="off" aria-describedby="pattern-help">
+        <span class="hint" id="pattern-help">Must contain at least one character. Spaces and punctuation are matched exactly.</span>
+      </label>
+      <label class="field">
+        <span>Algorithm</span>
+        <select id="algorithm-input">
+          <option value="all">All three (compare)</option>
+          {% for alg in algorithms %}
+          <option value="{{ alg }}">{{ algorithm_labels[alg] }} ({{ alg }})</option>
+          {% endfor %}
+        </select>
+        <span class="hint">"All three" checks every result against the reference.</span>
+      </label>
+      <label class="field">
+        <span>Rabin–Karp base <span class="hint">default 256</span></span>
+        <input type="number" id="base-input" value="256" min="1" step="1" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Rabin–Karp modulus <span class="hint">e.g. 101 for collisions</span></span>
+        <input type="number" id="modulus-input" value="1000000007" min="1" step="1" inputmode="numeric">
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="check"><input type="checkbox" id="memory-input"> Measure peak memory in a separate pass</label>
+      <button class="btn" type="button" id="search-btn" onclick="runSearch()">Run search</button>
+      <span class="hint">Results appear below the form. Empty patterns are rejected by the server.</span>
+    </div>
+    <div class="status-line" id="search-status" role="status" aria-live="polite"></div>
+    <div id="search-result" aria-live="polite"></div>
+  </section>
+
+  <!-- 2. Scenarios -->
+  <section class="panel" id="scenarios" aria-labelledby="scenarios-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 2 · GUI + CMD form</span>
+      <h2 id="scenarios-heading"><span class="num" aria-hidden="true">2</span> Edge cases &amp; scenarios</h2>
+      <p class="lead">Every test category from the proposal is listed below: boundaries, overlaps, case sensitivity, adverse repeated-prefix inputs, Unicode, multi-line patterns, log searches, hash collisions, random text and invalid-input validation. Each card shows its exact Windows CMD commands.</p>
+    </div>
+
+    <div class="scenario-toolbar">
+      <label class="field">
+        <span>Category filter / run selection</span>
+        <select id="scenario-category">
+          <option value="">All categories ({{ scenarios|length }} scenarios)</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.label }} ({{ cat.id }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Find a scenario</span>
+        <input type="search" id="scenario-search" placeholder="Search id, name or description" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Algorithm</span>
+        <select id="scenario-algorithm">
+          <option value="all">All three</option>
+          {% for alg in algorithms %}
+          <option value="{{ alg }}">{{ algorithm_labels[alg] }} ({{ alg }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Options</span>
+        <span class="check" style="margin-top:2px;"><input type="checkbox" id="scenario-memory"> Measure peak memory</span>
+      </label>
+      <div class="toolbar-actions">
+        <button class="btn" type="button" id="run-category-btn" onclick="runScenarios(false)">Run selected category</button>
+        <button class="btn secondary" type="button" id="run-all-btn" onclick="runScenarios(true)">Run all scenarios</button>
+        <button class="btn secondary" type="button" onclick="exportEdgeCases()">Export edge-case JSON files</button>
+        <button class="btn ghost" type="button" onclick="clearScenarioFilters()">Clear filters</button>
+      </div>
+    </div>
+
+    <div class="status-line" id="scenarios-status" role="status" aria-live="polite"></div>
+    <div id="all-scenarios-result" aria-live="polite"></div>
+
+    <div class="scenario-summary-bar">
+      <span class="scenario-count" id="scenario-count" role="status" aria-live="polite">Showing {{ scenarios|length }} of {{ scenarios|length }} scenarios</span>
+      <span class="hint">Each card has its own Run button and its own CMD commands.</span>
+    </div>
+
+    <div class="scenario-layout" id="scenario-cards">
+      {% for s in scenarios %}
+      <article class="card scenario-card" id="card-{{ s.id }}" data-id="{{ s.id }}" data-category="{{ s.category }}"
+               data-search="{{ (s.id ~ ' ' ~ s.name ~ ' ' ~ s.description ~ ' ' ~ s.pattern ~ ' ' ~ s.category_label)|lower }}">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="badge info">{{ s.category_label }}</span>
+            <strong>{{ s.name }}</strong>
+            <code class="inline">{{ s.id }}</code>
+          </div>
+          <button class="btn small" type="button" onclick="runScenario('{{ s.id }}', this)"
+                  aria-label="Run scenario {{ s.id }}">Run scenario</button>
+        </div>
+        <div class="scenario-meta">
+          {{ s.description }}<br>
+          Text (n = {{ s.n }}): <code>{{ s.text_preview }}</code><br>
+          Pattern (m = {{ s.m }}): <code>{{ s.pattern_preview }}</code>
+          {% if s.modulus is not none %} &nbsp;|&nbsp; Rabin–Karp modulus: <code>{{ s.modulus }}</code>{% endif %}
+          {% if s.expect_error %} &nbsp;|&nbsp; Expected error: <code>{{ s.expect_error }}</code>{% endif %}
+        </div>
+        <details>
+          <summary>Windows CMD commands for this scenario (command-line form)</summary>
+          <div class="code-block">
+            <div class="code-head">
+              <span>CMD · scenario {{ s.id }}</span>
+              <button class="copy-btn" type="button" data-copy>Copy commands</button>
+            </div>
+<pre class="cmd">{{ s.command }}
+{% for alg, cmd in s.file_commands.items() %}{{ cmd }}
+{% endfor %}</pre>
+          </div>
+        </details>
+        <div class="result-area" id="result-{{ s.id }}" aria-live="polite"></div>
+      </article>
+      {% endfor %}
+      <p class="lead" id="scenario-empty" hidden>No scenarios match your filters. Clear the filters to see all {{ scenarios|length }} scenarios.</p>
+    </div>
+  </section>
+
+  <!-- 3. Case study -->
+  <section class="panel" id="case-study" aria-labelledby="case-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 3 · GUI form of python -m src.case_study</span>
+      <h2 id="case-heading"><span class="num" aria-hidden="true">3</span> Log case study</h2>
+      <p class="lead">The synthetic server log is one text T; each search term is a pattern P. Matches are converted to 1-based line numbers and validated against the <code>str.find</code> reference, <code>grep -b -o</code>, planted generator lines and the hand-checked excerpt.</p>
+    </div>
+
+    <div class="note">
+      <span class="note-icon" aria-hidden="true">i</span>
+      <span>Running this case study overwrites <code>data/server_log.txt</code> and the <code>results/case_study_*</code> files in the project folder.</span>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Log lines <span class="hint">1 to 20000</span></span>
+        <input type="number" id="case-lines" value="5000" min="1" max="20000" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Random seed</span>
+        <input type="number" id="case-seed" value="42" inputmode="numeric">
+      </label>
+      <label class="field" style="grid-column: span 2;">
+        <span>Patterns <span class="hint">optional; comma or newline separated; blank = all 7 case-study patterns</span></span>
+        <input type="text" id="case-patterns" placeholder="Failed password, ERROR, 203.0.113.45, kernel panic" autocomplete="off">
+      </label>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="case-btn" onclick="runCaseStudy()">Run log case study</button>
+      <span class="hint">This writes <code>data/server_log.txt</code> and <code>results/case_study_*</code>.</span>
+    </div>
+    <div class="status-line" id="case-status" role="status" aria-live="polite"></div>
+    <div id="case-result" aria-live="polite"></div>
+  </section>
+
+  <!-- 4. Experiments -->
+  <section class="panel" id="experiments" aria-labelledby="experiments-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 4 · Controlled experiments and figures</span>
+      <h2 id="experiments-heading"><span class="num" aria-hidden="true">4</span> Controlled experiments &amp; figures</h2>
+      <p class="lead">Run the fast quick experiment suite from the GUI, or regenerate the figures from the full raw results in <code>results/experiments.csv</code>. The full suite is available from CMD: <code>python -m src.experiments</code>.</p>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Seed</span>
+        <input type="number" id="exp-seed" value="42" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Repetitions <span class="hint">quick run only, 1 to 10</span></span>
+        <input type="number" id="exp-reps" value="2" min="1" max="10" inputmode="numeric">
+      </label>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="exp-btn" onclick="runQuickExperiments()">Run quick experiments</button>
+      <button class="btn secondary" type="button" id="plots-btn" onclick="runPlots()">Regenerate figures from results/experiments.csv</button>
+      <button class="btn secondary" type="button" onclick="refreshFigures()">Refresh figure gallery</button>
+    </div>
+    <div class="status-line" id="exp-status" role="status" aria-live="polite"></div>
+    <div id="exp-result" aria-live="polite"></div>
+
+    <h3 class="subhead">Existing figures</h3>
+    <div class="fig-grid" id="figure-gallery">
+      {% for fig in figures %}
+      <figure class="fig-card">
+        <img class="fig-image" src="/results/{{ fig }}" alt="Generated plot: {{ fig }}" loading="lazy">
+        <figcaption>results/{{ fig }}</figcaption>
+      </figure>
+      {% else %}
+      <p class="lead">No figures found in results/. Run experiments and regenerate figures.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 5. Unit tests -->
+  <section class="panel" id="tests" aria-labelledby="tests-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 5 · GUI form of python -m unittest discover</span>
+      <h2 id="tests-heading"><span class="num" aria-hidden="true">5</span> Unit tests</h2>
+      <p class="lead">Runs the complete test suite in a subprocess and shows the raw output.</p>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="tests-btn" onclick="runTests()">Run all unit tests</button>
+      <span class="hint">Takes a few seconds. The full output is shown below.</span>
+    </div>
+    <div class="status-line" id="tests-status" role="status" aria-live="polite"></div>
+    <div class="code-block" id="tests-output-block" hidden>
+      <div class="code-head">
+        <span>Test output</span>
+        <button class="copy-btn" type="button" data-copy>Copy output</button>
+      </div>
+      <pre class="output" id="tests-result" tabindex="0"></pre>
+    </div>
+  </section>
+
+  <!-- 6. CLI reference -->
+  <section class="panel" id="cli" aria-labelledby="cli-heading">
+    <div class="section-head">
+      <span class="section-kicker">Step 6 · Command-line reference</span>
+      <h2 id="cli-heading"><span class="num" aria-hidden="true">6</span> Windows CMD command reference</h2>
+      <p class="lead">All commands start from the project root with <code>cd /d path\to\project</code>. Every GUI option above has an equivalent command-line option below.</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3 class="subhead" style="margin-top:0;">Main algorithm commands</h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>CMD · main algorithms</span>
+            <button class="copy-btn" type="button" data-copy>Copy commands</button>
+          </div>
+<pre class="cmd">python run_algorithm.py --algorithm naive --input data\server_log.txt --pattern "Failed password"
+python run_algorithm.py --algorithm kmp --input data\server_log.txt --pattern "Failed password"
+python run_algorithm.py --algorithm rabin_karp --input data\server_log.txt --pattern "Failed password"
+
+python -m src.naive --input data\server_log.txt --pattern "Failed password"
+python -m src.kmp --input data\server_log.txt --pattern "Failed password"
+python -m src.rabin_karp --input data\server_log.txt --pattern "Failed password"</pre>
+        </div>
+      </div>
+      <div>
+        <h3 class="subhead" style="margin-top:0;">Edge-case and test commands</h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>CMD · scenarios and tests</span>
+            <button class="copy-btn" type="button" data-copy>Copy commands</button>
+          </div>
+<pre class="cmd">python run_scenarios.py --list
+python run_scenarios.py --all
+python run_scenarios.py --scenario no_match
+python run_scenarios.py --category adverse
+python run_algorithm.py --algorithm kmp --input data\edge_cases\no_match.json
+python -m unittest discover -v
+python -m src.case_study
+python -m src.experiments --quick
+python -m src.plot_results
+python run_web.py</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  CS-251 Group 2 · Topic T6 String Matching · Web GUI uses the same algorithms and scenario catalogue as the CLI · <a href="#main-content">Back to top</a>
+</div>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+const ALGO_ORDER = ["naive", "kmp", "rabin_karp"];
+const ALGO_LABELS = {{ algorithm_labels | tojson }};
+
+/* ---------- Utilities ---------- */
+function esc(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+function badge(passed, passText, failText) {
+  const cls = passed ? "pass" : "fail";
+  return `<span class="badge ${cls}">${passed ? (passText || "PASS") : (failText || "FAIL")}</span>`;
+}
+
+function positionsText(data) {
+  const arr = data.positions || data.positions_preview || [];
+  let text = JSON.stringify(arr);
+  if (data.positions_truncated) text += " ...";
+  return text;
+}
+
+function setStatus(id, text, cls) {
+  const el = document.getElementById(id);
+  el.textContent = text || "";
+  el.className = "status-line" + (cls ? " " + cls : "");
+  el.setAttribute("role", cls === "error" ? "alert" : "status");
+  el.setAttribute("aria-live", cls === "error" ? "assertive" : "polite");
+}
+
+function setBusy(button, busy) {
+  if (!button) return;
+  button.disabled = busy;
+  button.classList.toggle("is-loading", busy);
+  button.setAttribute("aria-busy", busy ? "true" : "false");
+}
+
+function toast(message, isError) {
+  const region = document.getElementById("toast-region");
+  const el = document.createElement("div");
+  el.className = "toast" + (isError ? " error" : "");
+  el.textContent = message;
+  region.appendChild(el);
+  window.setTimeout(() => el.remove(), 3200);
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.position = "fixed";
+  helper.style.top = "-1000px";
+  document.body.appendChild(helper);
+  helper.select();
+  const ok = document.execCommand("copy");
+  helper.remove();
+  if (!ok) throw new Error("Copy failed.");
+}
+
+async function postJSON(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  let data;
+  try { data = await response.json(); }
+  catch (e) { throw new Error("Server returned a non-JSON response (HTTP " + response.status + ")."); }
+  if (!response.ok || data.ok === false) {
+    throw new Error(data.error || ("Request failed (HTTP " + response.status + ")."));
+  }
+  return data;
+}
+
+function renderAlgorithmTable(resultsObj) {
+  const rows = [];
+  for (const key of ALGO_ORDER) {
+    const d = resultsObj[key];
+    if (!d) continue;
+    const positions = d.error ? "—" : positionsText(d);
+    const comp = d.error ? "—" : d.comparisons;
+    const spur = d.error ? "—" : d.spurious_hits;
+    const time = d.error ? "—" : Number(d.elapsed_ms || 0).toFixed(4) + " ms";
+    const peak = d.peak_memory_bytes === null || d.peak_memory_bytes === undefined ? "—" : d.peak_memory_bytes + " B";
+    const detail = d.error ? `<span class="badge warn">${esc(d.error)}</span>` : `<span class="mono">${esc(positions)}</span>`;
+    rows.push(`<tr>
+      <td><strong>${esc(d.label || ALGO_LABELS[key] || key)}</strong><br><span class="mono">${esc(key)}</span></td>
+      <td>${badge(!!d.passed)}</td>
+      <td>${d.error ? "—" : esc(d.count)}</td>
+      <td>${detail}</td>
+      <td>${esc(comp)}</td>
+      <td>${esc(spur)}</td>
+      <td>${esc(time)}</td>
+      <td>${esc(peak)}</td>
+    </tr>`);
+  }
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Algorithm comparison table"><table>
+    <caption>Comparison of selected algorithms against the reference result</caption>
+    <thead><tr><th scope="col">Algorithm</th><th scope="col">Status</th><th scope="col">Count</th><th scope="col">Positions (preview)</th><th scope="col">Comparisons</th><th scope="col">Spurious hits</th><th scope="col">Time</th><th scope="col">Peak memory</th></tr></thead>
+    <tbody>${rows.join("")}</tbody></table></div>`;
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const icon = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+  if (icon) icon.textContent = "◐";
+  if (label) label.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+document.getElementById("theme-toggle").addEventListener("click", function () {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("t6-theme", next); } catch (e) { /* ignore */ }
+});
+applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+
+/* ---------- Navigation: scrollspy ---------- */
+(function () {
+  const links = Array.from(document.querySelectorAll("nav.tabs a"));
+  const sections = links
+    .map(link => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+  if (!("IntersectionObserver" in window) || !sections.length) return;
+  const setCurrent = id => {
+    links.forEach(link => {
+      const active = link.getAttribute("href") === "#" + id;
+      if (active) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries
+      .filter(e => e.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    if (visible.length) setCurrent(visible[0].target.id);
+  }, { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.2, 0.5, 1] });
+  sections.forEach(section => observer.observe(section));
+  setCurrent("search");
+})();
+
+/* ---------- Copy buttons ---------- */
+document.addEventListener("click", async function (event) {
+  const button = event.target.closest("button[data-copy]");
+  if (!button) return;
+  const block = button.closest(".code-block");
+  const pre = block ? block.querySelector("pre") : null;
+  if (!pre) return;
+  const original = button.textContent;
+  try {
+    await copyText(pre.textContent);
+    button.textContent = "Copied";
+    toast("Copied to clipboard.");
+  } catch (err) {
+    button.textContent = "Copy failed";
+    toast("Could not copy. Select the text and copy it manually.", true);
+  }
+  window.setTimeout(() => { button.textContent = original; }, 1600);
+});
+
+/* ---------- 1. Custom search ---------- */
+function updateCharCount() {
+  const n = document.getElementById("text-input").value.length;
+  document.getElementById("text-count").textContent = "n = " + n.toLocaleString() + " characters";
+}
+
+function clearText() {
+  document.getElementById("text-input").value = "";
+  updateCharCount();
+  setStatus("search-status", "Text cleared.", "ok");
+}
+
+async function loadSample() {
+  const name = document.getElementById("sample-select").value;
+  setStatus("search-status", "Loading sample file...");
+  try {
+    const response = await fetch("/api/sample?name=" + encodeURIComponent(name));
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Could not load file.");
+    document.getElementById("text-input").value = data.text;
+    updateCharCount();
+    setStatus("search-status", "Loaded " + data.path + " (" + data.length.toLocaleString() + " characters).", "ok");
+  } catch (err) {
+    setStatus("search-status", err.message, "error");
+  }
+}
+
+function loadLocalFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    document.getElementById("text-input").value = String(reader.result || "");
+    updateCharCount();
+    setStatus("search-status", "Loaded local file: " + file.name, "ok");
+  };
+  reader.onerror = function () { setStatus("search-status", "Could not read the local file.", "error"); };
+  reader.readAsText(file);
+}
+
+function setCollisionExample() {
+  document.getElementById("text-input").value = "baab";
+  document.getElementById("pattern-input").value = "ab";
+  document.getElementById("algorithm-input").value = "rabin_karp";
+  document.getElementById("base-input").value = "256";
+  document.getElementById("modulus-input").value = "255";
+  updateCharCount();
+  setStatus("search-status", "Loaded anagram collision example: base 256, modulus 255. Click Run search.", "ok");
+}
+
+async function runSearch() {
+  const button = document.getElementById("search-btn");
+  const resultDiv = document.getElementById("search-result");
+  const patternInput = document.getElementById("pattern-input");
+  const pattern = patternInput.value;
+  if (!pattern.length) {
+    patternInput.setAttribute("aria-invalid", "true");
+    setStatus("search-status", "Pattern P must contain at least one character.", "error");
+    patternInput.focus();
+    return;
+  }
+  patternInput.removeAttribute("aria-invalid");
+  setBusy(button, true);
+  setStatus("search-status", "Running search...");
+  resultDiv.innerHTML = "";
+  try {
+    const body = {
+      text: document.getElementById("text-input").value,
+      pattern: pattern,
+      algorithm: document.getElementById("algorithm-input").value,
+      base: Number(document.getElementById("base-input").value),
+      modulus: Number(document.getElementById("modulus-input").value),
+      measure_memory: document.getElementById("memory-input").checked
+    };
+    const data = await postJSON("/api/search", body);
+    setStatus("search-status",
+      data.all_match_reference
+        ? "All selected algorithms match the trusted reference."
+        : "At least one algorithm disagreed with the trusted reference.",
+      data.all_match_reference ? "ok" : "error");
+    const ref = data.reference;
+    const refPositions = JSON.stringify(ref.positions_preview) + (ref.positions_truncated ? " ..." : "");
+    let linesHtml = "";
+    if (ref.lines_preview && ref.lines_preview.length) {
+      linesHtml = "<div class='result-summary'>First matches (1-based line, column): " +
+        ref.lines_preview.map(x => `offset ${x.offset} → line ${x.line}, column ${x.column}`).join("; ") + "</div>";
+    }
+    resultDiv.innerHTML = `<div class="result-box">
+      <h4>Reference result</h4>
+      <div class="result-summary">n = ${data.n}, m = ${data.m}, matches = <strong>${ref.count}</strong>, positions = <code>${esc(refPositions)}</code></div>
+      ${linesHtml}
+      ${renderAlgorithmTable(data.results)}
+    </div>`;
+  } catch (err) {
+    setStatus("search-status", err.message, "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+/* ---------- 2. Scenarios ---------- */
+function scenarioOptions() {
+  return {
+    algorithm: document.getElementById("scenario-algorithm").value,
+    measure_memory: document.getElementById("scenario-memory").checked
+  };
+}
+
+function filterScenarios() {
+  const category = document.getElementById("scenario-category").value;
+  const query = document.getElementById("scenario-search").value.trim().toLowerCase();
+  const cards = Array.from(document.querySelectorAll(".scenario-card"));
+  let shown = 0;
+  for (const card of cards) {
+    const matchesCategory = !category || card.dataset.category === category;
+    const matchesQuery = !query || card.dataset.search.includes(query);
+    const visible = matchesCategory && matchesQuery;
+    card.hidden = !visible;
+    if (visible) shown += 1;
+  }
+  const total = cards.length;
+  const countEl = document.getElementById("scenario-count");
+  countEl.textContent = "Showing " + shown + " of " + total + " scenarios";
+  document.getElementById("scenario-empty").hidden = shown !== 0;
+}
+
+function clearScenarioFilters() {
+  document.getElementById("scenario-category").value = "";
+  document.getElementById("scenario-search").value = "";
+  filterScenarios();
+  setStatus("scenarios-status", "Filters cleared.", "ok");
+}
+
+document.getElementById("scenario-category").addEventListener("change", filterScenarios);
+document.getElementById("scenario-search").addEventListener("input", filterScenarios);
+
+async function runScenario(id, button) {
+  const area = document.getElementById("result-" + id);
+  const card = document.getElementById("card-" + id);
+  setBusy(button, true);
+  area.innerHTML = "<div class='result-box'>Running scenario...</div>";
+  try {
+    const data = await postJSON("/api/scenario", { id: id, ...scenarioOptions() });
+    card.classList.remove("pass", "fail");
+    card.classList.add(data.passed ? "pass" : "fail");
+    let summary = "";
+    if (data.expect_error) {
+      summary = `Expected error: <code>${esc(data.expect_error)}</code>`;
+    } else {
+      summary = `Reference count: <strong>${data.expected_count}</strong>, positions: <code>${esc(JSON.stringify(data.expected_positions))}</code>`;
+      if (data.expected_lines && data.expected_lines.length) {
+        summary += "<br>First match locations: " + data.expected_lines.slice(0, 8).map(
+          x => `line ${x.line}, col ${x.column}`).join("; ");
+      }
+    }
+    area.innerHTML = `<div class="result-box">
+      <h4>${badge(data.passed, "SCENARIO PASS", "SCENARIO FAIL")} ${esc(data.name)}</h4>
+      <div class="result-summary">${summary}</div>
+      ${renderAlgorithmTable(data.algorithms)}
+      <div class="result-summary" style="margin-top:8px;">CLI: <code>${esc(data.command)}</code></div>
+    </div>`;
+    area.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (err) {
+    area.innerHTML = `<div class="result-box"><span class="badge fail">ERROR</span> ${esc(err.message)}</div>`;
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function runScenarios(forceAll) {
+  const categoryBtn = document.getElementById("run-category-btn");
+  const allBtn = document.getElementById("run-all-btn");
+  const allBox = document.getElementById("all-scenarios-result");
+  const category = document.getElementById("scenario-category").value;
+  if (!forceAll && !category) {
+    setStatus("scenarios-status", "Choose a category first, or use Run all scenarios.", "error");
+    document.getElementById("scenario-category").focus();
+    return;
+  }
+  setBusy(forceAll ? allBtn : categoryBtn, true);
+  setStatus("scenarios-status", "Running scenarios...");
+  allBox.innerHTML = "";
+  const body = {
+    ...scenarioOptions(),
+    category: forceAll ? null : (category || null)
+  };
+  try {
+    const data = await postJSON("/api/scenarios/run-all", body);
+    const s = data.summary;
+    setStatus("scenarios-status",
+      `${s.passed}/${s.total} scenarios passed` + (s.failed ? " — failed: " + s.failures.join(", ") : "."),
+      s.all_passed ? "ok" : "error");
+    const rows = data.results.map(entry => {
+      const perAlg = ALGO_ORDER.map(alg => {
+        const d = entry.algorithms[alg];
+        if (!d) return "";
+        if (d.error) return `${ALGO_LABELS[alg]}: ${badge(d.passed)} ${esc(d.error)}`;
+        return `${ALGO_LABELS[alg]}: ${badge(d.passed)} count=${d.count}, comp=${d.comparisons}`;
+      }).filter(Boolean).join("<br>");
+      return `<tr>
+        <td><span class="mono">${esc(entry.id)}</span><br><span class="hint">${esc(entry.name)}</span></td>
+        <td><span class="badge info">${esc(entry.category)}</span></td>
+        <td>${badge(entry.passed)}</td>
+        <td class="mono">${entry.expect_error ? "expect " + esc(entry.expect_error) : esc(entry.expected_count)}</td>
+        <td>${perAlg}</td>
+      </tr>`;
+    }).join("");
+    allBox.innerHTML = `<div class="result-box">
+      <h4>Scenario run summary: ${s.passed}/${s.total} passed</h4>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Scenario run summary table"><table>
+        <caption>Scenario results for the selected category and algorithms</caption>
+        <thead><tr><th scope="col">Scenario</th><th scope="col">Category</th><th scope="col">Result</th><th scope="col">Expected count</th><th scope="col">Algorithm results</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+  } catch (err) {
+    setStatus("scenarios-status", err.message, "error");
+  } finally {
+    setBusy(forceAll ? allBtn : categoryBtn, false);
+  }
+}
+
+async function exportEdgeCases() {
+  setStatus("scenarios-status", "Exporting edge-case JSON files...");
+  try {
+    const data = await postJSON("/api/export-edge-cases", {});
+    setStatus("scenarios-status", `Wrote ${data.count} scenario files to ${data.directory}.`, "ok");
+  } catch (err) {
+    setStatus("scenarios-status", err.message, "error");
+  }
+}
+
+/* ---------- 3. Case study ---------- */
+async function runCaseStudy() {
+  const button = document.getElementById("case-btn");
+  const out = document.getElementById("case-result");
+  const linesInput = document.getElementById("case-lines");
+  const lines = Number(linesInput.value);
+  if (!Number.isInteger(lines) || lines < 1 || lines > 20000) {
+    linesInput.setAttribute("aria-invalid", "true");
+    setStatus("case-status", "Log lines must be a whole number between 1 and 20000.", "error");
+    linesInput.focus();
+    return;
+  }
+  linesInput.removeAttribute("aria-invalid");
+  setBusy(button, true);
+  out.innerHTML = "";
+  setStatus("case-status", "Running log case study (this can take a few seconds)...");
+  try {
+    const data = await postJSON("/api/case-study", {
+      lines: lines,
+      seed: Number(document.getElementById("case-seed").value),
+      patterns: document.getElementById("case-patterns").value
+    });
+    setStatus("case-status", data.passed ? "Case study finished: all validation checks passed." : "Case study finished with a failed check.", data.passed ? "ok" : "error");
+    out.innerHTML = `<div class="result-box"><h4>Case study summary</h4><div class="code-block"><div class="code-head"><span>results/case_study_summary.md</span><button class="copy-btn" type="button" data-copy>Copy summary</button></div><pre class="output" tabindex="0">${esc(data.summary)}</pre></div></div>`;
+  } catch (err) {
+    setStatus("case-status", err.message, "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+/* ---------- 4. Experiments ---------- */
+async function runQuickExperiments() {
+  const button = document.getElementById("exp-btn");
+  const out = document.getElementById("exp-result");
+  const repsInput = document.getElementById("exp-reps");
+  const reps = Number(repsInput.value);
+  if (!Number.isInteger(reps) || reps < 1 || reps > 10) {
+    repsInput.setAttribute("aria-invalid", "true");
+    setStatus("exp-status", "Repetitions must be a whole number between 1 and 10.", "error");
+    repsInput.focus();
+    return;
+  }
+  repsInput.removeAttribute("aria-invalid");
+  setBusy(button, true);
+  out.innerHTML = "";
+  setStatus("exp-status", "Running quick experiments...");
+  try {
+    const data = await postJSON("/api/experiments/quick", {
+      seed: Number(document.getElementById("exp-seed").value),
+      repetitions: reps
+    });
+    setStatus("exp-status", `Quick experiments finished: ${data.row_count} rows in ${data.elapsed_seconds}s → ${data.output_dir}/`, "ok");
+    const rows = data.rows.map(r => `<tr>
+      <td>${esc(r.family)}</td><td>${esc(r.case)}</td><td>${esc(r.algorithm)}</td>
+      <td>${r.n}</td><td>${r.m}</td><td>${r.modulus === null ? "—" : r.modulus}</td>
+      <td>${Number(r.median_ms).toFixed(4)}</td><td>${r.comparisons}</td>
+      <td>${r.spurious_hits}</td><td>${r.peak_memory_bytes}</td><td>${r.match_count}</td>
+    </tr>`).join("");
+    out.innerHTML = `<div class="result-box"><h4>Quick experiment results</h4>
+      <div class="result-summary">seed=${data.seed}, repetitions=${data.repetitions}, rows=${data.row_count}, elapsed=${data.elapsed_seconds}s</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Quick experiment results table"><table>
+        <caption>Quick experiment rows (also saved to ${esc(data.output_dir)}/)</caption>
+        <thead><tr><th scope="col">Family</th><th scope="col">Case</th><th scope="col">Algorithm</th><th scope="col">n</th><th scope="col">m</th><th scope="col">Modulus</th><th scope="col">Median ms</th><th scope="col">Comparisons</th><th scope="col">Spurious</th><th scope="col">Peak memory</th><th scope="col">Matches</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div></div>`;
+  } catch (err) {
+    setStatus("exp-status", err.message, "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function runPlots() {
+  const button = document.getElementById("plots-btn");
+  setBusy(button, true);
+  setStatus("exp-status", "Regenerating figures...");
+  try {
+    const data = await postJSON("/api/plots", {});
+    setStatus("exp-status", `Regenerated ${data.files.length} figure(s): ${data.files.join(", ")}`, "ok");
+    refreshFigures();
+  } catch (err) {
+    setStatus("exp-status", err.message, "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function refreshFigures() {
+  const stamp = Date.now();
+  document.querySelectorAll(".fig-image").forEach(img => {
+    const base = img.getAttribute("src").split("?")[0];
+    img.setAttribute("src", base + "?v=" + stamp);
+  });
+  setStatus("exp-status", "Figure gallery refreshed.", "ok");
+}
+
+/* ---------- 5. Unit tests ---------- */
+async function runTests() {
+  const button = document.getElementById("tests-btn");
+  const block = document.getElementById("tests-output-block");
+  const out = document.getElementById("tests-result");
+  setBusy(button, true);
+  setStatus("tests-status", "Running unit tests...");
+  try {
+    const data = await postJSON("/api/tests", {});
+    setStatus("tests-status", data.passed ? "All unit tests passed." : "Some unit tests failed.", data.passed ? "ok" : "error");
+    block.hidden = false;
+    out.textContent = data.output;
+  } catch (err) {
+    setStatus("tests-status", err.message, "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+updateCharCount();
+filterScenarios();
+</script>
+</body>
+</html>

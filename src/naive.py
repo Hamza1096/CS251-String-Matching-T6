@@ -61,3 +61,9 @@ def naive_search(text: str, pattern: str) -> SearchResult:
         count=len(positions),
         comparisons=comparisons,
     )
+
+
+if __name__ == "__main__":
+    from src.run_algorithm import main as _cli_main
+
+    raise SystemExit(_cli_main(default_algorithm="naive"))

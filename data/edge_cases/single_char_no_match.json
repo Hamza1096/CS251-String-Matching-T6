@@ -1,0 +1,8 @@
+{
+  "id": "single_char_no_match",
+  "name": "Single-character no match",
+  "category": "boundary",
+  "description": "Text and pattern both have length 1 and differ.",
+  "text": "a",
+  "pattern": "b"
+}

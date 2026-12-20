@@ -1,0 +1,8 @@
+{
+  "id": "overlapping_matches_uniform",
+  "name": "Overlapping matches uniform",
+  "category": "overlap",
+  "description": "Overlapping occurrences on repeated single character.",
+  "text": "aaaaaa",
+  "pattern": "aaa"
+}

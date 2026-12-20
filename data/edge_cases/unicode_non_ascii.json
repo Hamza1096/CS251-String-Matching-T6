@@ -1,0 +1,8 @@
+{
+  "id": "unicode_non_ascii",
+  "name": "Non-ASCII letters",
+  "category": "unicode",
+  "description": "Exact matching on accented characters.",
+  "text": "café déjà vu, café",
+  "pattern": "café"
+}

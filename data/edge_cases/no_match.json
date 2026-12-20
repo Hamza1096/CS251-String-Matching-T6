@@ -1,0 +1,8 @@
+{
+  "id": "no_match",
+  "name": "No match",
+  "category": "ordinary",
+  "description": "Pattern does not appear anywhere in text.",
+  "text": "abcdef",
+  "pattern": "xyz"
+}

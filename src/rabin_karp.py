@@ -93,3 +93,9 @@ def rabin_karp_search(
 
     result.count = len(result.positions)
     return result
+
+
+if __name__ == "__main__":
+    from src.run_algorithm import main as _cli_main
+
+    raise SystemExit(_cli_main(default_algorithm="rabin_karp"))
